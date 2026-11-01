@@ -1,15 +1,15 @@
+# Copyright (C) 2026 Brandon Lind (modifications)
 # vim:sw=4:ts=4:et:
 """Python Ring Auth Class."""
 
 from __future__ import annotations
 
 import uuid
-from asyncio import TimeoutError
 from functools import cached_property
 from json import loads as json_loads
-from typing import TYPE_CHECKING, Any, Callable, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
-from aiohttp import BasicAuth, ClientError, ClientResponseError, ClientSession
+from aiohttp import ClientError, ClientResponseError, ClientSession, encode_basic_auth
 from oauthlib.common import urldecode
 from oauthlib.oauth2 import (
     LegacyApplicationClient,
@@ -26,6 +26,9 @@ from ring_doorbell.exceptions import (
     RingTimeout,
 )
 from ring_doorbell.util import _DeprecatedSyncApiHandler
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class Auth:
@@ -65,7 +68,7 @@ class Auth:
         self._oauth_client = LegacyApplicationClient(
             client_id=OAuth.CLIENT_ID, token=token
         )
-        self._auth = BasicAuth(OAuth.CLIENT_ID, "")
+        self._authorization = encode_basic_auth(OAuth.CLIENT_ID, "")
 
     @property
     def _session(self) -> ClientSession:
@@ -84,7 +87,11 @@ class Auth:
         :type password: str
         :type otp_code: str.
         """
-        headers = {"User-Agent": self.user_agent, "hardware_id": self.hardware_id}
+        headers = {
+            "User-Agent": self.user_agent,
+            "hardware_id": self.hardware_id,
+            "Authorization": self._authorization,
+        }
 
         if otp_code:
             headers["2fa-support"] = "true"
@@ -100,7 +107,6 @@ class Auth:
                 OAuth.ENDPOINT,
                 data=data,
                 headers=headers,
-                auth=self._auth,
             )
             async with resp:
                 text = await resp.text()
@@ -123,13 +129,14 @@ class Auth:
             headers = {
                 "Accept": "application/json",
                 "Content-Type": ("application/x-www-form-urlencoded;charset=UTF-8"),
+                "Authorization": self._authorization,
             }
             body = self._oauth_client.prepare_refresh_body(
                 refresh_token=self._token["refresh_token"]
             )
             data = dict(urldecode(body))
             resp = await self._session.request(
-                "POST", OAuth.ENDPOINT, data=data, headers=headers, auth=self._auth
+                "POST", OAuth.ENDPOINT, data=data, headers=headers
             )
             async with resp:
                 text = await resp.text()
@@ -176,7 +183,8 @@ class Auth:
             """Response as loaded json."""
             return json_loads(self.text)
 
-    async def async_query(  # noqa: C901, PLR0913
+    # Keep public positional arguments until the next upstream major release.
+    async def async_query(  # noqa: C901, PLR0913, PLR0917
         self,
         url: str,
         method: str = "GET",

@@ -1,8 +1,9 @@
+# Copyright (C) 2026 Brandon Lind (modifications)
 """Test configuration for the Ring platform."""
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import json
 import re
 from pathlib import Path
@@ -99,7 +100,11 @@ def load_alert_v1(
         load_fixture(Path().joinpath("listen", f"{alert_type}_gcmdata.json"))
     )
     if created_at is None:
-        created_at = datetime.datetime.utcnow().isoformat(timespec="milliseconds") + "Z"  # noqa: DTZ003
+        created_at = (
+            dt.datetime.now(dt.UTC)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
     if "ding" in gcmdata:
         gcmdata["ding"]["doorbot_id"] = device_id
         gcmdata["ding"]["created_at"] = created_at
@@ -124,7 +129,11 @@ def load_alert_v2(
         load_fixture(Path().joinpath("listen", f"{alert_type}_analytics.json"))
     )
     if created_at is None:
-        created_at = datetime.datetime.utcnow().isoformat(timespec="milliseconds") + "Z"  # noqa: DTZ003
+        created_at = (
+            dt.datetime.now(dt.UTC)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
     data["device"]["id"] = device_id
     data["event"]["ding"]["created_at"] = created_at
     data["event"]["ding"]["id"] = str(int(data["event"]["ding"]["id"]) + ding_id_inc)
