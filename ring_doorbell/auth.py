@@ -7,7 +7,7 @@ from __future__ import annotations
 import uuid
 from functools import cached_property
 from json import loads as json_loads
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from aiohttp import ClientError, ClientResponseError, ClientSession, encode_basic_auth
 from oauthlib.common import urldecode
@@ -29,6 +29,19 @@ from ring_doorbell.util import _DeprecatedSyncApiHandler
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Protocol
+
+    class _HeaderToken(Protocol):
+        """OAuthlib header placement preserves the caller's binary payload."""
+
+        def __call__(
+            self,
+            uri: str,
+            *,
+            http_method: str,
+            body: bytes | None,
+            headers: dict[str, str],
+        ) -> tuple[str, dict[str, str], bytes | None]: ...
 
 
 class Auth:
@@ -99,7 +112,7 @@ class Auth:
 
         try:
             body = self._oauth_client.prepare_request_body(
-                username, password, scope=OAuth.SCOPE, include_client_id=True
+                username, password, scope=list(OAuth.SCOPE), include_client_id=True
             )
             data = dict(urldecode(body))
             resp = await self._session.request(
@@ -111,7 +124,7 @@ class Auth:
             async with resp:
                 text = await resp.text()
             self._token = self._oauth_client.parse_request_body_response(
-                text, scope=OAuth.SCOPE
+                text, scope=list(OAuth.SCOPE)
             )
         except MissingTokenError as ex:
             raise Requires2FAError from ex
@@ -141,7 +154,7 @@ class Auth:
             async with resp:
                 text = await resp.text()
             self._token = self._oauth_client.parse_request_body_response(
-                text, scope=OAuth.SCOPE
+                text, scope=list(OAuth.SCOPE)
             )
         except OAuth2Error as ex:
             raise AuthenticationError(ex) from ex
@@ -213,9 +226,11 @@ class Auth:
             kwargs["json"] = json
             headers["Content-Type"] = "application/json"
 
+        # types-oauthlib models form bodies as text. Ring uses header placement,
+        # where OAuthlib forwards the original bytes and accepts the HTTP verb.
         try:
             try:
-                url, headers, data = self._oauth_client.add_token(
+                url, headers, data = cast("_HeaderToken", self._oauth_client.add_token)(
                     url,
                     http_method=method,
                     body=data,
@@ -227,7 +242,7 @@ class Auth:
                 )
             except TokenExpiredError:
                 self._token = await self.async_refresh_tokens()
-                url, headers, data = self._oauth_client.add_token(
+                url, headers, data = cast("_HeaderToken", self._oauth_client.add_token)(
                     url,
                     http_method=method,
                     body=data,

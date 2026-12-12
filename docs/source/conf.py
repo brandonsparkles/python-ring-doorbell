@@ -1,4 +1,5 @@
-# Configuration file for the Sphinx documentation builder.  # noqa: INP001
+# Copyright (C) 2026 Brandon Lind (modifications)  # noqa: INP001
+# Configuration file for the Sphinx documentation builder.
 #
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
@@ -37,5 +38,4 @@ exclude_patterns: list[str] = []
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_rtd_theme"
-html_static_path = ["_static"]
 master_doc = "index"

@@ -141,3 +141,18 @@ async def test_401_refresh_keeps_response_failure_visible(
         with pytest.raises(RingError, match="401"):
             await auth.async_query(url)
         assert updated[0]["access_token"] == "refreshed-access"
+
+
+async def test_header_token_preserves_binary_body(
+    aioresponses_mock: aioresponses,
+) -> None:
+    """The header-token typing boundary must preserve non-text payloads."""
+    url = "https://qualification.invalid/binary"
+    payload = bytes([0, 255, 128])
+    aioresponses_mock.post(url, payload={"ok": True})
+    async with ClientSession() as session:
+        auth = Auth("qualification", token=token_payload(), http_client_session=session)
+        await auth.async_query(url, method="POST", data=payload)
+    request = next(iter(aioresponses_mock.requests.values()))[0]
+    assert request.kwargs["data"] == payload
+    assert request.kwargs["headers"]["Authorization"] == "Bearer synthetic-access"
