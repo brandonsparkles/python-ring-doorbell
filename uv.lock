@@ -1306,15 +1306,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mock"
-version = "5.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/07/8c/14c2ae915e5f9dca5a22edd68b35be94400719ccfa068a03e0fb63d0f6f6/mock-5.2.0.tar.gz", hash = "sha256:4e460e818629b4b173f32d08bf30d3af8123afbb8e04bb5707a1fd4799e503f0", size = 92796, upload-time = "2025-03-03T12:31:42.911Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/d9/617e6af809bf3a1d468e0d58c3997b1dc219a9a9202e650d30c2fc85d481/mock-5.2.0-py3-none-any.whl", hash = "sha256:7ba87f72ca0e915175596069dbbcc7c75af7b5e9b9bc107ad6349ede0819982f", size = 31617, upload-time = "2025-03-03T12:31:41.518Z" },
-]
-
-[[package]]
 name = "multidict"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1993,18 +1984,6 @@ wheels = [
 ]
 
 [[package]]
-name = "requests-mock"
-version = "1.12.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "requests" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/92/32/587625f91f9a0a3d84688bf9cfc4b2480a7e8ec327cefd0ff2ac891fd2cf/requests-mock-1.12.1.tar.gz", hash = "sha256:e9e12e333b525156e82a3c852f22016b9158220d2f47454de9cae8a77d371401", size = 60901, upload-time = "2024-03-29T03:54:29.446Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/97/ec/889fbc557727da0c34a33850950310240f2040f3b1955175fdb2b36a8910/requests_mock-1.12.1-py2.py3-none-any.whl", hash = "sha256:b1e37054004cdd5e56c84454cc7df12b25f90f382159087f4b6915aaeef39563", size = 27695, upload-time = "2024-03-29T03:54:27.64Z" },
-]
-
-[[package]]
 name = "ring-doorbell"
 version = "0.9.14"
 source = { editable = "." }
@@ -2032,7 +2011,6 @@ docs = [
 [package.dev-dependencies]
 dev = [
     { name = "aioresponses" },
-    { name = "mock" },
     { name = "mypy" },
     { name = "pre-commit" },
     { name = "pytest" },
@@ -2041,7 +2019,6 @@ dev = [
     { name = "pytest-freezer" },
     { name = "pytest-mock" },
     { name = "pytest-socket" },
-    { name = "requests-mock" },
     { name = "ruff" },
     { name = "types-aiofiles" },
     { name = "types-oauthlib" },
@@ -2068,7 +2045,6 @@ provides-extras = ["docs"]
 [package.metadata.requires-dev]
 dev = [
     { name = "aioresponses", git = "https://github.com/brandonsparkles/aioresponses?rev=427bd8e5e569576fa73e60d68ab568fc00111853" },
-    { name = "mock" },
     { name = "mypy", specifier = "~=2.0" },
     { name = "pre-commit" },
     { name = "pytest" },
@@ -2077,7 +2053,6 @@ dev = [
     { name = "pytest-freezer", specifier = "~=0.4" },
     { name = "pytest-mock" },
     { name = "pytest-socket" },
-    { name = "requests-mock" },
     { name = "ruff" },
     { name = "types-aiofiles", specifier = ">=23" },
     { name = "types-oauthlib", specifier = ">=4,<5" },

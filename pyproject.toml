@@ -62,11 +62,9 @@ include = [
 
 [dependency-groups]
 dev = [
-    "mock",
     "pre-commit",
     "pytest",
     "pytest-cov",
-    "requests-mock",
     "pytest-asyncio",
     "pytest-mock",
     "pytest-socket",

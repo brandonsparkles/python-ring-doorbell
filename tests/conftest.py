@@ -206,8 +206,7 @@ def _hardware_id_mock_fixture() -> Generator:
         yield
 
 
-# setting the fixture name to requests_mock allows other
-# tests to pull in request_mock and append uris
+# Tests can request aioresponses_mock to register additional URLs.
 @pytest.fixture(autouse=True, name="aioresponses_mock")
 def aioresponses_mock_fixture(request, devices_fixture, putpatch_status_fixture):
     with aioresponses() as mock:
